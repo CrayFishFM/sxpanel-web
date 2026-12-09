@@ -1,0 +1,66 @@
+---
+title: Panel Update
+description: Download, install, schedule and roll back sxPanel releases from the panel.
+---
+
+## Overview
+
+The Panel Update page installs sxPanel releases straight from GitHub into your `monitor` folder, so there is nothing to download or copy by hand. It is for server owners who keep their own panel up to date. It only updates sxPanel; FXServer builds are handled on the Artifacts page.
+
+Find it under **System → Panel Update** (`/system/panel-update`).
+
+## Who can use it
+
+Only admins with **All Permissions** (`all_permissions`) can open the page or use any of its actions. Requests from anyone else are refused with "Only admins with all permissions can manage sxPanel updates."
+
+## The screen
+
+The header shows the **Current** version and a status badge, **Ready** or **Updating**. **Refresh update status** checks GitHub again; otherwise release information is cached for 5 minutes.
+
+### Latest release
+
+Shows the newest release with its notes (**What's new**, **Show full release notes**) and a **View on GitHub** link. Badges mark it as **Update available**, **Installed** or **Prerelease**. If GitHub can't be reached you see "Could not fetch release information".
+
+**Download update** downloads `monitor.zip` from the release, checks it against the published SHA-256 checksum, unpacks it to a staging folder and confirms the required files (`fxmanifest.lua`, `entrypoint.js`, `core/index.js`, `resource/sv_main.lua`) are present. The progress card shows **Downloading**, **Unpacking** and **Installing**. Nothing in your `monitor` folder changes until you install.
+
+### Install options
+
+Once an update is downloaded and verified, pick one:
+
+| Option | What happens |
+| --- | --- |
+| **Restart now** | **Install & restart now**, after a confirmation, stops the game server (players get the usual shutdown notice), installs the update and starts FXServer again automatically. The panel is offline for about a minute. |
+| **Schedule a restart** | Restarts and installs at a time you choose, from 1 minute up to 24 hours ahead. Pick a preset or **At a specific time...** (your local time). Players get in-game and Discord warnings at 30, 15, 10, 5, 4, 3, 2 and 1 minutes before. |
+| **I'll restart it myself** | **Install on next restart** installs the update the next time FXServer is closed. FXServer is not started again for you. |
+
+For the manual option, close FXServer completely (restarting only the game server from the panel is not enough), wait a few seconds for the install to finish, then start FXServer the way you normally do. On Windows a minimized "sxPanel Update" window does the install. On Linux, progress is written to `sxpanel_update.log` next to the `monitor` folder.
+
+**Cancel schedule** (or **Cancel**) cancels a scheduled or pending install. The downloaded update stays staged, so you can pick another option.
+
+### Rolling back
+
+When the last update kept the previous version, the **Previous version** card offers **Roll back to v…**. After a confirmation, that version is staged like an update and you choose a restart option as above. The current version becomes the new previous version, so a rollback can be undone the same way. Downloading a new update while a rollback is staged puts the backup back.
+
+### After an update
+
+After sxPanel boots on a different version, the page shows **Updated to v…** (or **Rolled back to v…**) with a check of **Panel**, **Game server** and **Discord bot**. A banner at the top of the panel links to this page, and a Discord announcement is posted once the bot is connected. The notice stays up for 24 hours.
+
+## Logging
+
+Each action is recorded in the Action Log as **Download sxPanel Update** (`selfUpdate.download`), **Apply sxPanel Update** (`selfUpdate.apply`), **Cancel sxPanel Update Restart** (`selfUpdate.cancel`) or **Roll Back sxPanel** (`selfUpdate.rollback`).
+
+## Limits
+
+- You can't download while a download or install is running, or while a restart is scheduled. Cancel the schedule first.
+- You can't roll back while an update is in progress or a restart is scheduled.
+
+## Problems
+
+| Message | Cause and fix |
+| --- | --- |
+| Checksum mismatch for monitor.zip | The download is corrupted. Dismiss the error and download again. |
+| Extracted update is missing required files | The release archive is incomplete. Dismiss the error and download again. |
+| Failed to stop game server | The game server didn't stop for the install. Dismiss the error, stop it, and retry. |
+| There is no previous sxPanel version to roll back to. | No backup exists yet. |
+
+A failed update shows **Update failed**; **Dismiss** clears the error and leftover files.

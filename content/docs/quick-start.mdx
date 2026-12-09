@@ -1,5 +1,5 @@
 ---
-title: Installation
+title: Quick Start
 description: Requirements, downloading the right archive, replacing the monitor folder, first start, finding the panel URL and PIN, ports, and running on Windows and Linux.
 ---
 
@@ -47,6 +47,9 @@ the matching `.sha256` file (`<hash>  <archive name>`).
 
 ## Install
 
+<Tabs groupId="fivem-edition" persist items={["FiveM", "FiveM Enhanced"]}>
+<Tab value="FiveM">
+
 <Steps>
 <Step>
 
@@ -62,11 +65,10 @@ files.
 
 Inside your FXServer artifacts, the folder to replace is:
 
-| Server | Path |
+| Platform | Path |
 | --- | --- |
-| Gen8, Windows | `<artifacts>\citizen\system_resources\monitor` |
-| Gen8, Linux | `<artifacts>/alpine/opt/cfx-server/citizen/system_resources/monitor` |
-| Gen9 | `system_resources/txadmin`, next to the `cfx-server` binary |
+| Windows | `<artifacts>\citizen\system_resources\monitor` |
+| Linux | `<artifacts>/alpine/opt/cfx-server/citizen/system_resources/monitor` |
 
 </Step>
 <Step>
@@ -114,6 +116,92 @@ yet. See [First start](#first-start).
 
 </Step>
 </Steps>
+
+</Tab>
+<Tab value="FiveM Enhanced">
+
+<Callout type="warn">
+  FiveM Enhanced support is experimental and has had limited testing, mostly
+  on Windows. Please report any problems on
+  [GitHub](https://github.com/Snipzil/sxpanel/issues).
+</Callout>
+
+<Steps>
+<Step>
+
+### Stop FXServer
+
+Stop the server (and any txAdmin instance) before touching files.
+
+</Step>
+<Step>
+
+### Find the txadmin folder
+
+On FiveM Enhanced (gen9), txAdmin lives in `system_resources/txadmin`, in the
+folder that holds `cfx-server.exe` (`cfx-server` on Linux). Download
+`txadmin.zip`: it holds the same build as `monitor.zip`, packaged under the
+folder name FiveM Enhanced expects.
+
+</Step>
+<Step>
+
+### Replace it
+
+Delete that folder's contents and extract `txadmin.zip` into it. The folder
+must stay named `txadmin`.
+
+```bash
+# in the folder that holds cfx-server
+cd system_resources
+rm -rf txadmin
+unzip ~/txadmin.zip -d txadmin
+```
+
+The result must contain `fxmanifest.lua`, `entrypoint.js`, `core/index.js` and
+`resource/sv_main.lua` directly inside it.
+
+</Step>
+<Step>
+
+### Start the server
+
+Start `cfx-server` **without** `+exec server.cfg`. sxPanel starts first, then
+starts the game server and its `server.cfg` for you. The console shows a
+warning that FiveM Enhanced support is experimental. That is expected and
+doesn't stop anything from working.
+
+</Step>
+<Step>
+
+### Wait for the "All ready!" box
+
+The console prints a box with the panel address, and a PIN if no admin exists
+yet. See [First start](#first-start).
+
+</Step>
+</Steps>
+
+</Tab>
+</Tabs>
+
+<Callout>
+  Existing `txData` folders from txAdmin work without changes, so there's
+  nothing to migrate.
+</Callout>
+
+## FiveM Enhanced differences
+
+sxPanel works the same on FiveM Enhanced, apart from these:
+
+- **Server deployer:** recipes come from the FiveM Enhanced recipe list. The
+  extra framework recipes sxPanel adds to the standard FiveM list aren't
+  offered.
+- **FXServer updates:** sxPanel doesn't tell you when a newer FiveM Enhanced
+  server build is out, so check for updates yourself.
+- **Resource name:** sxPanel runs as the `txadmin` resource instead of
+  `monitor`. Scripts that refer to sxPanel by resource name need to use
+  `txadmin` (see [Events API](/docs/events-api)).
 
 ## First start
 

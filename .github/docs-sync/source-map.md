@@ -17,6 +17,8 @@ here. Fix this file when a path moves or a page gains a new source.
 | `addons.mdx` | `core/modules/AddonManager/`, `core/routes/addons.ts`, `panel/src/pages/AddonsManagerPage.tsx`, `panel/src/pages/AddonsPage.tsx` |
 | `addon-api.mdx` | `addon-sdk/src/` (the `.d.ts` files are the public SDK surface), `shared/addonTypes.ts`, `shared/deferralAddonTypes.ts`, `addons/addon-starter-template/`, `core/modules/AddonManager/`, `core/lib/addonEvents.ts`, `bot/addonRuntime.js` |
 | `system.mdx` | `panel/src/pages/ActionLog/`, `panel/src/pages/SystemLogPage.tsx`, `core/routes/systemLogs.ts`, `core/routes/systemLogPartial.ts`, `core/routes/systemLogSessions.ts`, `core/routes/downloadLogs.ts`, `core/modules/Logger/SystemLogger.ts`, `core/lib/console.ts` (console buffer), `panel/src/pages/Diagnostics/`, `core/routes/diagnostics/`, `core/lib/diagnostics.ts`, `panel/src/pages/AdvancedPage.tsx`, `core/routes/advanced/` |
+| `database.mdx` | `core/routes/database.ts`, `core/lib/database/`, `panel/src/pages/Database/`, `shared/databaseApiTypes.ts`, `database.*` entries in `shared/permissions.ts` |
+| `security.mdx` | `resource/sv_security.lua`, `resource/cl_security.lua`, `resource/telemetry/`, `core/modules/FxRunner/handleFd3Messages.ts` |
 | `troubleshooting.mdx` | Symptom-driven; verify each fix against the feature that owns it above |
 
 Screenshots referenced by the docs live in this repo under `public/docs/`.
