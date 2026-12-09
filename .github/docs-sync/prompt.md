@@ -58,6 +58,9 @@ everything you write to it.
   page in the right sidebar section when none does).
 - Do not reword, reorder or reformat passages the commits did not affect.
   Thin pages are filled in by a separate backfill job, area by area.
+- Code fences must name a language the docs build can highlight, such as
+  `ini`, `lua`, `json`, `js`, `bash` or `text`. Do not invent one: `cfg` breaks
+  the build. For `server.cfg` snippets use `ini`.
 - Screenshots: use only the images listed in
   `.github/docs-sync/screenshots.md`. You cannot take new ones. If a change
   makes an image misleading, or a new section deserves one, report it under
