@@ -1,171 +1,73 @@
 ---
 title: Features
-description: A complete tour of everything sxPanel can do.
+description: An overview of what sxPanel can do, with a link to the page that documents each feature in full.
 ---
 
 sxPanel bundles a web panel, an in-game admin menu, analytics, player management,
-access control and a Discord bot into a single build.
+access control, a Discord bot and an addon system into a single build. This page
+is a map: each item links to the page that explains it completely.
 
 ![sxPanel Overview dashboard — server controls, live player count, server stats, console and performance charts](/docs/overview.webp)
+
+## Getting started
+
+- [Installation](/docs/quick-start): requirements, replacing the `monitor` folder, first start and PIN
+- [First-time setup](/docs/setup): the Server Setup wizard and the recipe deployer
+- [Migrating from txAdmin](/docs/migrating-from-txadmin): what carries over and how to go back
+- [Updating](/docs/updating): sxPanel and FXServer artifact updates
+- [Host configuration](/docs/configuration): `TXHOST_*` variables, ports, reverse proxy and the data folder
+- [Troubleshooting](/docs/troubleshooting): problems by symptom, with links to the fix
 
 ## Web Panel
 
 A real-time control room for your server.
 
-- Live console with block-based buffer, lazy-loading, saved commands & search
-- Server performance charts — players, FXServer/Node memory, and a per-thread
-  tick-time histogram (`svMain`, `svNetwork`, …)
-- Resource manager with folder grouping and start/stop/restart, plus an
-  **Edit config files** action for editing a resource's config files
-- **Chat Commands** page for turning in-game menu actions, chat messages,
-  console commands and server/client events into `/` commands
-- `server.cfg` editor with multi-file support and validation on save
-- [Database](/docs/database) page for browsing tables, running SQL queries and
-  editing rows in your server's MySQL/MariaDB database
-- Real-time playerlist with fuzzy search & tag filtering
-- Light/dark themes plus a full custom theme builder (per-browser)
+- [Overview dashboard](/docs/overview): server controls, players, stats, console tail and performance charts
+- [Live console](/docs/live-console): real-time output, commands, search, filters and saved commands
+- [Resources](/docs/resources): start, stop, restart and ensure resources, and edit their config files
+- [CFG editor](/docs/cfg-editor): edit `server.cfg` and other `.cfg` files, with validation on save
+- [Server log](/docs/server-log): joins, chat, deaths, combat and admin actions, live and replayed
+- [Chat commands](/docs/chat-commands): built-in `/` commands and your own custom ones
+- [Players](/docs/players): the roster and the player profile with every moderation action
+- [Database](/docs/database): browse tables, run SQL queries and edit rows in your server's MySQL/MariaDB database
+- [History](/docs/history): bans and warnings, ban templates and durations
+- [Reports](/docs/reports): player tickets and report analytics
+- [Insights](/docs/insights): retention, peak hours, session length and player drops
+- [System pages](/docs/system): Action Log, Console Log, Diagnostics and Advanced
+- [Admins and permissions](/docs/permissions): accounts, presets, login methods and two-factor
+- [Whitelist](/docs/whitelist): join workflows, requests and approvals
 
 ![Live console with block buffer, saved commands, search, filter and download](/docs/live-console.webp)
 
-![Resource manager grouped by folder, with start/stop/restart controls and per-folder counts](/docs/resources.webp)
+## In-game menu
 
-## In-Game Menu
+Admin tooling inside the game, opened with `/tx`.
 
-Admin tooling that lives inside the game.
+- [In-game menu](/docs/in-game-menu): every page, action and menu setting
+- [Staff tools](/docs/staff-tools): staff chat, coordinates HUD, entity inspector, invisibility and vehicle clean up
 
 ![The in-game menu's main page with self, teleport, vehicle, world, staff tool and server actions](/docs/menu-main.webp)
 
-- Player Mode: NoClip, God, SuperJump
-- Teleport, Vehicle, Heal, Announcements
-- Live Spectate from the web panel
-- Built-in screenshot capture (replaces `screenshot-basic`)
-- Ban / Warn / DM with editable durations
-- Server Stats and Resources pages, so you can check uptime, player count and
-  resource status, or start/stop/restart/ensure resources, without leaving the
-  game
-- Staff tools: staff-only chat, a coordinates HUD and entity inspector,
-  invisibility, unoccupied-vehicle cleanup, and returning or disarming players
-- Mouse-wheel speed control while in NoClip freecam
-- Every menu action is also available as a chat command — see
-  [Chat commands](#chat-commands)
+## Settings
 
-## Chat commands
+The [Settings overview](/docs/settings) explains the page, Panel Features and the Danger Zone. Each tab has its own page:
 
-Every `/tx` menu action is available as a chat command by default (for example
-`/heal`, `/noclip` or `/sc` for staff chat). The **Chat Commands** page under
-**Server** in the panel lists each built-in command and its status, and lets
-you add your own.
+- [General and FXServer](/docs/settings/server): server name, data folder, restarts, health monitor and language
+- [Game](/docs/settings/game): menu, notifications, tickets, combat log and player tags
+- [Connection queue](/docs/settings/queue): priority rules and reserved slot pools
+- [Deferral cards](/docs/settings/deferral-cards): the cards players see while connecting
+- [Appearance and custom themes](/docs/settings/appearance): light, dark and your own themes
 
-A custom command has a name, up to 5 aliases, a description, an optional
-permission and an optional cooldown (0–3600 seconds). Its action is one of:
-a menu action, a chat message, a console command, a server event or a client
-event. Names use lowercase letters, numbers, `-` and `_` (up to 32 characters),
-and you can create up to 100 commands. Names that sxPanel or FXServer already
-use (such as `tx`, `ban` or `restart`) are reserved.
+## Discord
 
-- A custom command with the same name as a built-in command takes its place.
-  Create a disabled custom command with that name to turn the built-in off.
-- Console command and server event actions are privileged: you need the
-  **Console: Write** permission to add, change or remove them.
-- Saving needs the **Settings: Change** permission. Changes are loaded into a
-  running server without a restart.
+- [Discord bot](/docs/discord): create and invite the bot, status embeds and role permissions
+- [Slash commands](/docs/discord-commands): every command, its options and required permission
+- [Log routes](/docs/discord-logs): send activity, combat, joins and chat to Discord channels
 
-## Combat logging
+## Developers
 
-When **Combat Log** is enabled in the **Game** settings, sxPanel tracks
-player-versus-player damage. Kills are logged with hits, headshots, damage and
-distance. Fights that don't end in a kill are logged as one summary once both
-players stop hitting each other.
-
-- **Damage Summaries** can be turned off to log only kills.
-- **Engagement Window (seconds)** sets how long players must stop hitting each
-  other before a fight counts as over. It ranges from 3 to 60 and defaults to
-  10.
-- Combat Log is off by default and requires OneSync. Only the master admin can
-  change these settings.
-- Hit details are reported by the attacker's game client, so treat them as
-  evidence to review, not proof.
-
-Entries appear in the **Server Log** and can be sent to Discord with the
-**Combat Logs** route (see [Discord](/docs/discord)).
-
-## Insights & Analytics
-
-Understand how your server actually performs. The **Insights** page collects
-long-term trends:
-
-- Player retention — 1d / 7d / 30d return rate, plus 7d / 30d active share
-- Player count & host-memory trend, cumulative player growth
-- New vs returning players and new players per day
-- Peak-hours heatmap (weekday × hour)
-- Session length, playtime distribution and an all-time playtime leaderboard
-- Disconnect reasons and a server uptime timeline
-- Moderation activity over time
-
-Separate **Player Drops** and **Report Analytics** pages break down
-disconnect causes and ticket volume in more detail.
-
-![Insights page — retention, player count & memory, new vs returning players](/docs/insights.webp)
-
-## Player Management
-
-Everything you need to keep the peace.
-
-- Warning & Ban system with full history
-- Player-report tickets automatically record nearby players, and reporters and
-  targets show their Discord ID
-- Configurable [whitelist](/docs/whitelist) — Admin Only, Discord Member,
-  Discord Role, Manual Review or an external allowlist
-- Auto-tags + up to 20 custom tags, settable from other resources via exports
-- Activity heatmap, risk assessment, name history
-- Anti-dump detection that kicks or bans players running script dumpers or
-  injected resources, plus script error telemetry — see
-  [Security & Telemetry](/docs/security)
-- Self-contained flat-file database — no MySQL required
-
-![Players roster with identifiers, tags, online state and playtime](/docs/players.webp)
-
-## Access Control
-
-Granular permissions for every admin.
-
-- Login via Cfx.re (Discourse) OAuth or a local password, with optional TOTP
-  two-factor
-- 40+ granular permissions across System, Server, In-Game Menu and Player
-  Management — plus any registered by addons
-- Fully custom permission presets (no fixed tier list)
-- Per-admin statistics & action logging
-- Structured JSONL system logger
-
-## Discord Integration
-
-Manage and monitor without leaving Discord. See the
-[Discord guide](/docs/discord) for the full command reference.
-
-- Auto-updated status embed with custom footer
-- Slash commands for moderation and info
-- Notifications for reports, bans, crashes and whitelist events
-
-## Addons
-
-Extend the panel without forking it. See the [Addons guide](/docs/addons) and
-the [Addon API](/docs/addon-api).
-
-- Addon Manager with per-addon approval, permission review and lifecycle
-  controls (reload / stop / revoke), up to 20 addons per build
-- Addons add their own sidebar pages and Overview dashboard widgets
-- Sandboxed IPC permissions — storage, player tags, tickets, WebSocket push,
-  deferral — granted individually at approval time
-- Ship server HTTP routes, in-game Lua and Discord slash commands from one
-  package, with a copy-paste starter template
+- [Events API and exports](/docs/events-api): server events and exports for your own resources
+- [Installing and managing addons](/docs/addons): the Addon Manager, approval and limits
+- [Addon API](/docs/addon-api): the manifest, permissions and SDKs for building addons
 
 ![Addon Manager — per-addon status, requested permissions and lifecycle controls](/docs/addon-manager.webp)
-
-## And more
-
-<Callout>
-  Recipe-based server deployer with GitHub token support & a headless CLI ·
-  Artifact management · [In-panel sxPanel updates](/docs/panel-update) with
-  scheduled installs and rollback · Scheduled restarts with postponable temp schedules ·
-  Ticket/report system with Discord notifications · 35 languages.
-</Callout>

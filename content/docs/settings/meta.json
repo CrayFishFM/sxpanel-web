@@ -1,0 +1,4 @@
+{
+  "title": "Settings",
+  "pages": ["index", "appearance", "server", "queue", "deferral-cards", "game"]
+}
