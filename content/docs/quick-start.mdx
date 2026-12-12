@@ -12,10 +12,10 @@ single folder swap and your existing data keeps working.
 
 | Requirement | Details |
 | --- | --- |
-| Operating system | Windows or Linux. Any other OS stops the boot with `OS type not supported`. |
+| Operating system | Windows or Linux. Any other OS stops the boot with `OS type not supported: <type>` (error `E1000`). |
 | FXServer (standard, "gen8") | Build `5894` or newer. Older builds stop with error `E1002`. |
 | FXServer (FiveM Enhanced, "gen9") | Supported, but experimental. sxPanel prints a warning at boot and skips the build-number check. |
-| JavaScript runtime | The Node.js embedded in FXServer must be version 18 or newer (the resource declares Node 22). Older builds stop with error `E1009`. |
+| JavaScript runtime | The Node.js embedded in FXServer must be version 22 or newer (the resource declares `node_version '22'`). Older builds stop with error `E1009`. |
 | Game | FiveM or RedM. |
 | Paths | The FXServer path and the data path (`txData`) must not contain non-ASCII characters such as `ç`, `ñ` or `警`. |
 | Database | None. Player data lives in a local JSON database inside the data folder. |
@@ -43,7 +43,9 @@ gen9. Using the wrong archive, or renaming the folder, means FXServer does not
 load sxPanel as its monitor.
 
 To verify a download, compare the SHA-256 of the archive with the contents of
-the matching `.sha256` file (`<hash>  <archive name>`).
+the matching `.sha256` file (`<hash>  <archive name>`, for example
+`monitor.zip.sha256`). On Linux, `sha256sum -c monitor.zip.sha256` does this
+when both files are in the same folder.
 
 ## Install
 
@@ -219,9 +221,11 @@ so your files live in `txData/default/` (`config.json`, `data/`, `logs/`).
 | --- | --- |
 | Windows | Next to your FXServer artifacts folder (in its parent folder) |
 | Linux | In the artifacts root, the folder that contains `alpine` |
+| FiveM Enhanced, Windows | In the parent of the folder that holds `cfx-server.exe` |
 
 Set the `TXHOST_DATA_PATH` environment variable to an absolute path to put it
-somewhere else. See [Configuration](/docs/configuration).
+somewhere else. On FiveM Enhanced for Linux, set it explicitly so you know
+where your data ends up. See [Configuration](/docs/configuration).
 
 ### The panel URL and PIN
 
@@ -241,7 +245,7 @@ Use the PIN below to register:
   the literal text `your-public-ip` (replace it with your server's address);
   on Windows it is `localhost`. Next come your public IPv4 and IPv6 addresses,
   looked up from external services when they respond. If you set
-  `TXHOST_INTERFACE`, only that address is shown. If you set `TXHOST_TXA_URL`,
+  `TXHOST_INTERFACE` to a specific address, only that address is shown. If you set `TXHOST_TXA_URL`,
   only that URL is shown.
 - **PIN.** The PIN lines appear only while no admin account exists.
 - **Windows.** When a PIN is shown, sxPanel opens your browser straight on the
@@ -396,13 +400,15 @@ exit.
 | `E1003` | sxPanel version not set | The build is broken, download a release |
 | `E1005` | `citizen_root` ConVar not set (gen8) | Start FXServer normally |
 | `E1007` | Non-ASCII characters in the FXServer or data path | Move them to a plain path such as `C:/fivemserver/` |
-| `E1009` | Embedded Node older than 18 | Update the artifacts |
+| `E1000` | Operating system is not Windows or Linux | Run FXServer on a supported OS |
+| `E1009` | Embedded Node older than 22 | Update the artifacts |
 | `E1012` | FXServer run inside an archiver's temp folder | Extract it first |
 | `E1013` / `E1014` | Invalid `serverProfile` name | Use a plain name that does not end in `.base` |
 | `E1020` | Invalid `TXHOST_*` value | Fix the named variable and remove surrounding quotes |
 | `E1021`–`E1024` | Invalid `TXHOST_DEFAULT_ACCOUNT` | Use `username:fivemId[:bcrypt]` |
-| `E2001` / `E2002` / `E2004` | Cannot create the data folder, the profile folder, or its structure | Check the path exists and is writable |
-| `E2010` / `E2011` | Pre-release build expired | Install a newer build |
+| `E2001` / `E2002` / `E2004` | Cannot create the data folder, the profile folder, or the `data` and `logs` folders in a new profile | Check the path exists and is writable |
+| `E2003` | sxPanel failed to start after the folders were ready | Read the error printed under the box and ask in Discord |
+| `E2010` / `E2011` | Pre-release build expired (at boot / while running) | Install a newer build |
 
 ### `Invalid value for a TXHOST environment variable.`
 
