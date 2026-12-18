@@ -1,7 +1,8 @@
-import Image from "next/image"
+import { PanelTour } from "@/components/landing/panel-tour"
 import Link from "next/link"
 import {
   ArrowRight,
+  Download,
   BarChart3,
   Blocks,
   Check,
@@ -48,7 +49,6 @@ import { DiscordCommands } from "@/components/landing/discord-commands"
 import { StatValue } from "@/components/landing/stat-value"
 import { siteConfig } from "@/lib/site"
 import { faqJsonLd, softwareAppJsonLd } from "@/lib/seo"
-import overviewShot from "@/public/docs/overview.webp"
 
 const FEATURES = [
   {
@@ -251,70 +251,34 @@ export default function Page() {
 
       <main id="main" className="flex-1">
         {/* Hero */}
-        <section className="relative isolate overflow-hidden">
-          {/* Full-bleed background screenshot */}
-          <div className="absolute inset-0 -z-20">
-            <Image
-              src={overviewShot}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-top opacity-60 sm:opacity-75"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/55 to-background" />
-            <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_0%,var(--brand-muted),transparent_70%)] opacity-70" />
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-16 pb-24 text-center sm:px-6 sm:pt-28 sm:pb-32">
-            <div className="rounded-2xl border border-border/60 bg-background/55 px-6 py-10 shadow-2xl shadow-black/30 backdrop-blur-md sm:px-14 sm:py-14">
-              <Badge
-                variant="outline"
-                className="mb-6 h-7 gap-1.5 border-brand/30 bg-brand/5 px-3 text-brand backdrop-blur-sm"
-              >
-                <Zap className="size-3" />
-                Drop-in replacement for txAdmin
-              </Badge>
-
-              <h1 className="font-heading mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
-                Manage your FiveM &amp; RedM server from one{" "}
-                <span className="text-brand">powerful panel</span>
-              </h1>
-
-              <p className="font-heading mx-auto mt-6 max-w-2xl text-lg font-medium text-balance sm:text-xl">
-                Swap the folder, keep everything, get a lot more.
-              </p>
-
-              <p className="mx-auto mt-3 max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">
-                Live console, deep insights, player management, granular
-                permissions and Discord integration — layered onto the txAdmin
-                foundation you already run, with zero migration.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <Button variant="default" size="lg" asChild>
-                  <a href={siteConfig.releases} target="_blank" rel="noreferrer">
-                    <ArrowRight />
-                    Download latest release
-                  </a>
-                </Button>
-                <Button size="lg" variant="secondary" asChild>
-                  <a href={siteConfig.github} target="_blank" rel="noreferrer">
-                    <GithubIcon />
-                    View on GitHub
-                  </a>
-                </Button>
-              </div>
-
-              <p className="mt-4 text-xs text-muted-foreground">
-                MIT licensed · Existing txData directories work without
-                modification
-              </p>
+        <section className="bg-[radial-gradient(ellipse_at_50%_40%,#162947,transparent_68%)]">
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-10 text-center sm:px-6 sm:py-14">
+            <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-widest text-blue-300">
+              <span className="size-2 bg-blue-300" /> FIVEM + REDM
+            </p>
+            <h1 className="mt-5 text-[clamp(2.75rem,5.6vw,5rem)] leading-none font-semibold tracking-[-0.055em] text-balance">
+              Your server, <span className="text-blue-300">in real time.</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-balance text-zinc-300 sm:text-lg">
+              Track player activity, monitor memory usage and run console
+              commands from one web panel. Already using txAdmin? Keep your
+              config.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Button size="lg" asChild>
+                <a href={siteConfig.releases} target="_blank" rel="noreferrer">
+                  Download sxPanel <Download />
+                </a>
+              </Button>
+              <Button size="lg" variant="ghost" asChild>
+                <Link href="/docs">
+                  Read the docs <ArrowRight />
+                </Link>
+              </Button>
             </div>
+            <PanelTour />
           </div>
         </section>
-
         {/* Trust strip */}
         <section className="border-y border-border/60 bg-muted/30">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-6 text-sm font-medium text-muted-foreground sm:px-6">
