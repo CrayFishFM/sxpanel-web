@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sxPanel · Homepage studies</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #1c1c22;
+      color: #f6f3fa;
+      font:
+        16px Arial,
+        sans-serif;
+      --accent: #ceb2ff;
+      --line: #ffffff23;
+    }
+    main {
+      width: min(90%, 1240px);
+      margin: auto;
+    }
+    header,
+    nav,
+    footer,
+    .actions,
+    .tabs,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    header,
+    footer,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      height: 80px;
+      border-bottom: 1px solid var(--line);
+    }
+    header img {
+      width: 114px;
+      display: block;
+      filter: brightness(0) invert(1);
+    }
+    a,
+    button {
+      color: inherit;
+      text-decoration: none;
+      font: 600 14px Arial;
+      cursor: pointer;
+    }
+    button {
+      border: none;
+      background: none;
+      padding: 12px;
+    }
+    a:hover,
+    button:hover {
+      opacity: 0.75;
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .outline,
+    .primary {
+      border: 1px solid var(--line);
+      padding: 13px 19px;
+      border-radius: 6px;
+    }
+    .primary {
+      background: white;
+      color: #17151c;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 46% 51%;
+      gap: 3%;
+      align-items: center;
+      padding: 5vw 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(65px, 8.6vw, 122px);
+      line-height: 1;
+      letter-spacing: -0.075em;
+      margin: 18px 0;
+    }
+    span,
+    small,
+    button[aria-pressed="true"] {
+      color: var(--accent);
+    }
+    small {
+      font:
+        600 12px Consolas,
+        monospace;
+      letter-spacing: 1.4px;
+    }
+    h2 {
+      font-size: clamp(26px, 2.6vw, 38px);
+      letter-spacing: -0.045em;
+    }
+    p {
+      font-size: 18px;
+      line-height: 1.55;
+      color: #c4c2ce;
+      max-width: 445px;
+      margin: 18px 0 28px;
+    }
+    .art {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1.39;
+      border: 1px solid #ffffff30;
+      border-radius: 12px;
+      background:
+        radial-gradient(ellipse at -10% 85%, #ff0058, transparent 56%),
+        radial-gradient(ellipse at 100% 0, #344aff, transparent 65%), #190e30;
+    }
+    .art:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(#ffffff35 0.8px, transparent 1px) 0 0/6px 6px;
+    }
+    .art i {
+      position: absolute;
+      inset: 24% -14%;
+      border-radius: 50%;
+      border: 1px solid #eedbff88;
+      transform: rotate(-26deg);
+      box-shadow:
+        0 0 0 18px #ffffff09,
+        0 0 0 19px #ffffff27,
+        0 0 0 42px #ffffff08,
+        0 0 0 43px #ffffff26;
+    }
+    .art img {
+      position: absolute;
+      width: 79%;
+      left: 10%;
+      top: 35%;
+      transform: rotate(-12deg);
+      filter: brightness(0) invert(1) drop-shadow(0 3px #aa87fc)
+        drop-shadow(0 5px #6036a2) drop-shadow(0 20px 14px #080514bb);
+    }
+    .art small {
+      position: absolute;
+      bottom: 6%;
+      left: 6%;
+      color: white;
+    }
+    section {
+      border-top: 1px solid var(--line);
+      padding: 30px 0 80px;
+    }
+    .row {
+      margin-bottom: 22px;
+    }
+    .tabs {
+      gap: 4px;
+    }
+    .tabs button[aria-pressed="true"] {
+      background: #ffffff0d;
+      border-radius: 6px;
+    }
+    .screen {
+      display: block;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    footer {
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+    }
+    aside {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #101014;
+      border: 1px solid #494952;
+      padding: 5px;
+      border-radius: 12px;
+      white-space: nowrap;
+      box-shadow: 0 6px 24px #0008;
+    }
+    aside a {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 7px;
+      color: #bbb;
+    }
+    aside a[aria-current] {
+      background: #eee;
+      color: #111;
+    }
+    body.b {
+      background:
+        radial-gradient(ellipse at 50% 480px, #162947, transparent 58%), #0b0c10;
+      --accent: #8ebaff;
+    }
+    .b .hero {
+      display: block;
+      text-align: center;
+      padding: 52px 0 28px;
+    }
+    .b h1,
+    .c h1 {
+      font-size: clamp(46px, 5.6vw, 80px);
+      letter-spacing: -0.058em;
+    }
+    .b p {
+      margin: 18px auto 26px;
+      max-width: 620px;
+    }
+    .b .actions,
+    .b .row {
+      justify-content: center;
+    }
+    .b section {
+      border: 0;
+      padding-top: 0;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .b .row h2,
+    .b .art,
+    .c .art,
+    .b article h2,
+    .c article h2 {
+      display: none;
+    }
+    body.c {
+      background: #111314;
+      --accent: #8ce4c4;
+    }
+    .c .hero {
+      grid-template-columns: 54% 43%;
+      padding: 7vw 0;
+    }
+    .steps {
+      display: none;
+    }
+    .c .steps {
+      display: block;
+      border: 1px solid var(--line);
+      background: #181c1d;
+      border-radius: 9px;
+      padding: 28px;
+    }
+    .steps div {
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 22px;
+      line-height: 1.5;
+    }
+    .steps small {
+      display: block;
+      margin-bottom: 24px;
+    }
+    .steps a {
+      color: var(--accent);
+    }
+    .c section {
+      display: grid;
+      grid-template-columns: 32% 65%;
+      gap: 3%;
+    }
+    .c .row,
+    .c .tabs {
+      display: block;
+    }
+    .c button {
+      display: block;
+      margin-top: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 850px) {
+      .hero,
+      .c .hero,
+      .c section {
+        display: block;
+        padding: 36px 0;
+      }
+      .art,
+      .steps {
+        margin-top: 32px;
+      }
+      .row {
+        display: block;
+      }
+      .tabs {
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      nav {
+        gap: 14px;
+      }
+      nav a:nth-child(2) {
+        display: none;
+      }
+      aside a {
+        padding: 10px 9px;
+        font-size: 12px;
+      }
+      header img {
+        width: 90px;
+      }
+      .actions {
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      footer {
+        padding-bottom: 92px;
+      }
+      button {
+        padding: 11px 8px;
+      }
+    }
+  </style>
+  <body>
+    <main>
+      <header>
+        <img src="../public/logo.svg" alt="sxPanel" />
+        <nav>
+          <a href="#tour">Tour</a><a href="https://sxpanel.org/docs">Docs</a
+          ><a class="outline" href="https://discord.gg/hUM3pQeGFc">Discord ↗</a>
+        </nav>
+      </header>
+      <div class="hero">
+        <article>
+          <small>■ &nbsp; FIVEM + REDM</small>
+          <h1>sxPanel<span>.</span></h1>
+          <h2>One panel for your whole crew.</h2>
+          <p>
+            Run commands from the web, handle reports in game and keep your
+            existing txAdmin setup.
+          </p>
+          <div class="actions">
+            <a
+              class="primary"
+              href="https://github.com/sxPanel/sxpanel/releases"
+              >Download sxPanel ↓</a
+            ><a href="https://sxpanel.org/docs">Read the docs ↗</a>
+          </div>
+        </article>
+        <div class="art" aria-hidden="true">
+          <i></i><img src="../public/logo.svg" alt="" /><small
+            >txAdmin → fxPanel → sxPanel</small
+          >
+        </div>
+        <div class="steps">
+          <small>TXADMIN &nbsp; / &nbsp; WHAT CARRIES OVER</small>
+          <div><span>01</span><b>Server configuration</b></div>
+          <div><span>02</span><b>Player records and bans</b></div>
+          <div><span>03</span><b>Existing server resources</b></div>
+          <a href="https://sxpanel.org/docs">Explore the setup guide ↗</a>
+        </div>
+      </div>
+      <section id="tour">
+        <div class="row">
+          <h2>Inside sxPanel<span>.</span></h2>
+          <div class="tabs">
+            <button data-view="overview" aria-pressed="true">Overview</button
+            ><button data-view="insights">Insights</button
+            ><button data-view="live-console">Console</button
+            ><button data-view="menu-main">In game</button>
+          </div>
+        </div>
+        <img
+          class="screen"
+          src="../public/docs/overview.webp"
+          alt="sxPanel overview"
+        />
+      </section>
+      <footer>
+        <b>sxPanel</b><a href="https://github.com/sxPanel/sxpanel">GitHub ↗</a>
+      </footer>
+    </main>
+    <aside aria-label="Design options">
+      <a href="?a">A · Orbit</a><a href="?b">B · Monitor</a
+      ><a href="?c">C · Switch</a>
+    </aside>
+    <script>
+      const choice =
+        location.search === "?b" ? "b" : location.search === "?c" ? "c" : "a"
+      document.body.className = choice
+      document
+        .querySelector('aside [href="?' + choice + '"]')
+        .setAttribute("aria-current", "page")
+      function selectView(button) {
+        for (const item of document.querySelectorAll("button"))
+          item.setAttribute("aria-pressed", String(item === button))
+        const screen = document.querySelector(".screen")
+        screen.src = "../public/docs/" + button.dataset.view + ".webp"
+        screen.alt = "sxPanel " + button.textContent
+      }
+      for (const button of document.querySelectorAll("button"))
+        button.onclick = () => selectView(button)
+      if (choice === "b") {
+        document.querySelector("h1").innerHTML =
+          "Your server, <span>in real time.</span>"
+        document.querySelector("p").textContent =
+          "See player activity, track memory usage and run console commands from one web panel. Already using txAdmin? Keep your config."
+        selectView(document.querySelector('[data-view="insights"]'))
+      }
+      if (choice === "c") {
+        document.querySelector("h1").innerHTML =
+          "Keep your server.<br><span>Switch the panel.</span>"
+        document.querySelector("p").textContent =
+          "Move from txAdmin to sxPanel without rebuilding your server. Give staff a live console, player insights and an in-game menu."
+      }
+    </script>
+  </body>
+</html>
