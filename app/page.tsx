@@ -260,9 +260,9 @@ export default function Page() {
               Your server, <span className="text-blue-300">in real time.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-balance text-zinc-300 sm:text-lg">
-              Track player activity, monitor memory usage and run console
-              commands from one web panel. Already using txAdmin? Keep your
-              config.
+              Manage your FiveM or RedM server with sxPanel, a free alternative
+              to txAdmin. Keep your existing config, track player activity and
+              run console commands from your browser.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button size="lg" asChild>

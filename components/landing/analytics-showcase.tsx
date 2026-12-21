@@ -11,9 +11,8 @@ export function AnalyticsShowcase() {
           Understand how your server actually performs
         </h2>
         <p className="mt-4 text-muted-foreground">
-          Stop guessing. sxPanel turns raw server telemetry into clear,
-          actionable insight — player trends, retention, peak hours and admin
-          activity, all in one place.
+          See when your FiveM or RedM server is busiest, how many players
+          come back and what actions your admins take in sxPanel.
         </p>
       </Reveal>
 

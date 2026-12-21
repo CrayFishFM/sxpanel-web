@@ -31,7 +31,7 @@ const views = [
 ]
 
 export function PanelTour() {
-  const [active, setActive] = useState(views[1])
+  const [active, setActive] = useState(views[0])
 
   return (
     <div className="mt-8 w-full">
