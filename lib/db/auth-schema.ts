@@ -1,44 +1,45 @@
 import { relations } from "drizzle-orm";
 import {
-  pgTable,
+  mysqlTable,
   text,
+  varchar,
   bigint,
-  timestamp,
   boolean,
-  integer,
+  int,
   index,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/mysql-core";
+import { utcDatetime } from "./columns";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
+export const user = mysqlTable("user", {
+  id: varchar("id", { length: 36 }).primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
+  createdAt: utcDatetime("created_at").$defaultFn(() => new Date()).notNull(),
+  updatedAt: utcDatetime("updated_at")
+    .$defaultFn(() => new Date())
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
   role: text("role"),
   banned: boolean("banned").default(false),
   banReason: text("ban_reason"),
-  banExpires: timestamp("ban_expires"),
+  banExpires: utcDatetime("ban_expires"),
 });
 
-export const session = pgTable(
+export const session = mysqlTable(
   "session",
   {
-    id: text("id").primaryKey(),
-    expiresAt: timestamp("expires_at").notNull(),
-    token: text("token").notNull().unique(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
+    id: varchar("id", { length: 36 }).primaryKey(),
+    expiresAt: utcDatetime("expires_at").notNull(),
+    token: varchar("token", { length: 255 }).notNull().unique(),
+    createdAt: utcDatetime("created_at").$defaultFn(() => new Date()).notNull(),
+    updatedAt: utcDatetime("updated_at")
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
-    userId: text("user_id")
+    userId: varchar("user_id", { length: 36 })
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     impersonatedBy: text("impersonated_by"),
@@ -46,50 +47,50 @@ export const session = pgTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 
-export const account = pgTable(
+export const account = mysqlTable(
   "account",
   {
-    id: text("id").primaryKey(),
+    id: varchar("id", { length: 36 }).primaryKey(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
-    userId: text("user_id")
+    userId: varchar("user_id", { length: 36 })
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at"),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    accessTokenExpiresAt: utcDatetime("access_token_expires_at"),
+    refreshTokenExpiresAt: utcDatetime("refresh_token_expires_at"),
     scope: text("scope"),
     password: text("password"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
+    createdAt: utcDatetime("created_at").$defaultFn(() => new Date()).notNull(),
+    updatedAt: utcDatetime("updated_at")
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
-export const verification = pgTable(
+export const verification = mysqlTable(
   "verification",
   {
-    id: text("id").primaryKey(),
-    identifier: text("identifier").notNull(),
+    id: varchar("id", { length: 36 }).primaryKey(),
+    identifier: varchar("identifier", { length: 255 }).notNull(),
     value: text("value").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
+    expiresAt: utcDatetime("expires_at").notNull(),
+    createdAt: utcDatetime("created_at").$defaultFn(() => new Date()).notNull(),
+    updatedAt: utcDatetime("updated_at")
+      .$defaultFn(() => new Date())
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-export const rateLimit = pgTable("rate_limit", {
-  id: text("id").primaryKey(),
-  key: text("key").notNull().unique(),
-  count: integer("count").notNull(),
+export const rateLimit = mysqlTable("rate_limit", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  key: varchar("key", { length: 255 }).notNull().unique(),
+  count: int("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 

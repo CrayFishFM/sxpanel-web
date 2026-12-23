@@ -3,8 +3,9 @@ import { promisify } from "node:util";
 import { gunzip as gunzipCallback } from "node:zlib";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import type { ExecuteValues } from "mysql2";
 
-import { db } from "@/lib/db";
+import { db, pool } from "@/lib/db";
 import { diagnosticReports } from "@/lib/db/reports-schema";
 import {
   diagnosticsEnvelopeSchema,
@@ -16,7 +17,7 @@ import { isDiagnosticsRateLimited, getClientIp } from "@/lib/rate-limit";
 import { generateReportId } from "@/lib/report-id";
 import { deleteExpiredReports, reportExpiryFrom } from "@/lib/reports-queries";
 
-// zlib and the pg driver both need Node built-ins — this must never be
+// zlib and the mysql2 driver both need Node built-ins — this must never be
 // bundled for the edge runtime.
 export const runtime = "nodejs";
 
@@ -51,7 +52,10 @@ export async function POST(request: Request) {
   try {
     return await handleReport(request);
   } catch (error) {
-    console.error("[diagnostics] unhandled failure while receiving a report", error);
+    // Drizzle's wrapper error embeds every query parameter, so log the driver
+    // error underneath it to keep addresses and bundle contents out of the logs.
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    console.error("[diagnostics] unhandled failure while receiving a report", cause);
     return fail("Could not store the report. Try again later.", 500);
   }
 }
@@ -135,9 +139,8 @@ async function handleReport(request: Request) {
   const metadata = extractReportMetadata(envelope.data);
   const receivedAt = new Date();
 
-  // Log and config dumps can contain U+0000, which Postgres jsonb refuses
-  // outright — sanitise before the insert so one stray byte in a log line
-  // doesn't reject an otherwise good report. Hashing above deliberately uses
+  // Log and config dumps can contain U+0000, which is noise to every reader of
+  // a report — strip it before the insert. Hashing above deliberately uses
   // the unsanitised text, so it still identifies the submission as sent.
   const payload = mayContainNullBytes(json) ? stripNullBytes(parsed) : parsed;
 
@@ -160,27 +163,26 @@ async function handleReport(request: Request) {
   let reportId: string | null = null;
 
   for (let attempt = 0; attempt < 3 && reportId === null; attempt++) {
+    const candidateId = generateReportId();
     try {
-      const inserted = await db
+      // Run as a prepared statement: Drizzle's own execution inlines and
+      // escapes parameters, which can double the bundle's size and push it
+      // past the server's max_allowed_packet.
+      const insert = db
         .insert(diagnosticReports)
-        .values({ ...row, reportId: generateReportId() })
-        .onConflictDoNothing({ target: diagnosticReports.payloadHash })
-        .returning({ reportId: diagnosticReports.reportId });
-
-      if (inserted[0]) {
-        reportId = inserted[0].reportId;
-        break;
-      }
+        .values({ ...row, reportId: candidateId })
+        .toSQL();
+      await pool.execute(insert.sql, insert.params as ExecuteValues);
+      reportId = candidateId;
+      break;
     } catch (error) {
-      // `onConflictDoNothing` only arbitrates the payload_hash index, so a
-      // report_id collision still raises. Astronomically unlikely at 30^8
-      // over a 7-day window, but the next attempt draws a fresh id.
       if (!isUniqueViolation(error)) throw error;
-      continue;
     }
 
-    // Insert was a no-op: a concurrent retry of the same bundle won the race
-    // between our select above and this insert, so its id is the answer.
+    // Usually a concurrent retry of the same bundle won the race between our
+    // select above and this insert, so its id is the answer. If no row has
+    // this hash it was a report_id collision instead — astronomically unlikely
+    // at 30^8 over a 7-day window — and the next attempt draws a fresh id.
     const raced = await db
       .select({ reportId: diagnosticReports.reportId })
       .from(diagnosticReports)
@@ -220,14 +222,9 @@ function fail(message: string, status: number) {
 
 class PayloadTooLargeError extends Error {}
 
-/** Postgres unique_violation. */
+/** MySQL's duplicate-key error, as raised by the driver. */
 function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "23505"
-  );
+  return error instanceof Error && "code" in error && error.code === "ER_DUP_ENTRY";
 }
 
 /**

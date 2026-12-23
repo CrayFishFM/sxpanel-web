@@ -14,7 +14,7 @@ export const auth = betterAuth({
   // list *additional* origins (e.g. a staging preview domain).
   trustedOrigins: additionalTrustedOrigins,
   database: drizzleAdapter(db, {
-    provider: "pg",
+    provider: "mysql",
   }),
   emailAndPassword: {
     enabled: true,
@@ -23,7 +23,7 @@ export const auth = betterAuth({
     disableSignUp: true,
   },
   // Rate-limit the auth endpoints themselves (separate from the custom
-  // Postgres-backed limiter on /api/stats). Explicit + database-backed so it
+  // MySQL-backed limiter on /api/stats). Explicit + database-backed so it
   // holds across serverless cold starts instead of relying on the
   // production-only in-memory default.
   rateLimit: {

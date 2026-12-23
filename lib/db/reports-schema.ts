@@ -1,12 +1,12 @@
 import {
   index,
-  integer,
-  jsonb,
-  pgTable,
+  int,
+  mysqlTable,
   text,
-  timestamp,
   uniqueIndex,
-} from "drizzle-orm/pg-core"
+  varchar,
+} from "drizzle-orm/mysql-core"
+import { jsonDocument, utcDatetime } from "./columns"
 
 /**
  * Diagnostics bundles posted by sxPanel clients to POST /api/diagnostics.
@@ -20,42 +20,42 @@ import {
  * listings). Access is gated on an admin session and rows self-expire — see
  * `expiresAt` and `deleteExpiredReports()`.
  */
-export const diagnosticReports = pgTable(
+export const diagnosticReports = mysqlTable(
   "diagnostic_reports",
   {
     // Short, unambiguous, human-readable — the end user reads this out loud
     // into a support channel. See lib/report-id.ts.
-    reportId: text("report_id").primaryKey(),
+    reportId: varchar("report_id", { length: 8 }).primaryKey(),
 
     // sha256 of the decompressed JSON. The sender retries once on failure,
     // so an identical bundle can arrive twice; the second one resolves to
     // the first report's id instead of creating a duplicate.
-    payloadHash: text("payload_hash").notNull(),
+    payloadHash: varchar("payload_hash", { length: 64 }).notNull(),
 
-    schemaVersion: integer("schema_version"),
+    schemaVersion: int("schema_version"),
     txVersion: text("tx_version"),
     fxVersion: text("fx_version"),
     provider: text("provider"),
 
     // From reportMeta.generatedAt — client clock, so it can disagree with
     // receivedAt. Kept for correlating against the client's own logs.
-    generatedAt: timestamp("generated_at", { withTimezone: true }),
+    generatedAt: utcDatetime("generated_at"),
 
-    jsonBytes: integer("json_bytes"),
-    gzipBytes: integer("gzip_bytes"),
+    jsonBytes: int("json_bytes"),
+    gzipBytes: int("gzip_bytes"),
 
     // Names of the `diagnostics.*` sections that came back as
     // `{ error: "..." }` — surfaced in the list so a half-collected report
     // is obvious before you open it.
-    failedSections: jsonb("failed_sections").$type<string[]>(),
+    failedSections: jsonDocument("failed_sections").$type<string[]>(),
 
-    payload: jsonb("payload").notNull(),
+    payload: jsonDocument("payload").notNull(),
 
     submitterIp: text("submitter_ip"),
-    receivedAt: timestamp("received_at", { withTimezone: true })
+    receivedAt: utcDatetime("received_at")
       .notNull()
-      .defaultNow(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+      .$defaultFn(() => new Date()),
+    expiresAt: utcDatetime("expires_at").notNull(),
   },
   (table) => [
     uniqueIndex("diagnostic_reports_payload_hash_idx").on(table.payloadHash),
@@ -69,8 +69,8 @@ export const diagnosticReports = pgTable(
  * orders of magnitude more expensive to accept than a stats ping, so the two
  * endpoints get independent counters and independent limits.
  */
-export const diagnosticsRateLimits = pgTable("diagnostics_rate_limits", {
-  ip: text("ip").primaryKey(),
-  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
-  count: integer("count").notNull().default(0),
+export const diagnosticsRateLimits = mysqlTable("diagnostics_rate_limits", {
+  ip: varchar("ip", { length: 64 }).primaryKey(),
+  windowStart: utcDatetime("window_start").notNull(),
+  count: int("count").notNull().default(0),
 })

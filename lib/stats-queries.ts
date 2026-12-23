@@ -10,18 +10,18 @@ export async function getStatsSummary() {
   const [totals] = await db
     .select({
       totalInstalls: sql<number>`count(*)`.mapWith(Number),
-      activeInstalls: sql<number>`count(*) filter (where ${installs.lastSeenAt} > ${activeSince})`.mapWith(
+      activeInstalls: sql<number>`count(case when ${gt(installs.lastSeenAt, activeSince)} then 1 end)`.mapWith(
         Number,
       ),
       totalPlayers: sql<number>`coalesce(sum(${installs.totalUniquePlayers}), 0)`.mapWith(Number),
-      discordBotEnabled: sql<number>`count(*) filter (where ${installs.featureDiscordBot})`.mapWith(
+      discordBotEnabled: sql<number>`count(case when ${installs.featureDiscordBot} then 1 end)`.mapWith(
         Number,
       ),
-      banlistEnabled: sql<number>`count(*) filter (where ${installs.featureBanlist})`.mapWith(Number),
-      whitelistEnabled: sql<number>`count(*) filter (where ${installs.featureWhitelist})`.mapWith(
+      banlistEnabled: sql<number>`count(case when ${installs.featureBanlist} then 1 end)`.mapWith(Number),
+      whitelistEnabled: sql<number>`count(case when ${installs.featureWhitelist} then 1 end)`.mapWith(
         Number,
       ),
-      menuEnabled: sql<number>`count(*) filter (where ${installs.featureMenuEnabled})`.mapWith(Number),
+      menuEnabled: sql<number>`count(case when ${installs.featureMenuEnabled} then 1 end)`.mapWith(Number),
     })
     .from(installs);
 

@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
+import type { ResultSetHeader } from "mysql2";
 import { db } from "@/lib/db";
 
 /**
- * Fixed-window limiter backed by Postgres so it holds across serverless
+ * Fixed-window limiter backed by MySQL so it holds across serverless
  * instances (an in-memory Map would reset per cold start / per instance).
  *
  * Each endpoint gets its own table so their counters stay independent — a
@@ -19,24 +20,25 @@ async function hitFixedWindow(
   const t = sql.raw(table);
   const window = sql.raw(String(windowSeconds));
 
-  const result = await db.execute<{ count: number }>(sql`
+  // MySQL has no RETURNING, so LAST_INSERT_ID(expr) hands the new count back
+  // on this same statement (0 when the row was freshly inserted). `count` must
+  // be assigned before `window_start`: assignments run left to right and see
+  // the values already changed.
+  const [result] = await db.execute<ResultSetHeader>(sql`
     INSERT INTO ${t} (ip, window_start, count)
-    VALUES (${ip}, now(), 1)
-    ON CONFLICT (ip) DO UPDATE SET
-      count = CASE
-        WHEN ${t}.window_start < now() - interval '${window} seconds'
-          THEN 1
-        ELSE ${t}.count + 1
-      END,
-      window_start = CASE
-        WHEN ${t}.window_start < now() - interval '${window} seconds'
-          THEN now()
-        ELSE ${t}.window_start
-      END
-    RETURNING count
+    VALUES (${ip}, utc_timestamp(3), 1)
+    ON DUPLICATE KEY UPDATE
+      count = LAST_INSERT_ID(
+        IF(window_start < utc_timestamp(3) - INTERVAL ${window} SECOND, 1, count + 1)
+      ),
+      window_start = IF(
+        window_start < utc_timestamp(3) - INTERVAL ${window} SECOND,
+        utc_timestamp(3),
+        window_start
+      )
   `);
 
-  const count = result.rows[0]?.count ?? 0;
+  const count = result.insertId || 1;
   return count > maxRequests;
 }
 
@@ -55,10 +57,13 @@ export async function isDiagnosticsRateLimited(ip: string): Promise<boolean> {
   return hitFixedWindow("diagnostics_rate_limits", ip, 3600, 5);
 }
 
+/** Matches the `ip` column width; the header is client-controlled. */
+const MAX_IP_LENGTH = 64;
+
 export function getClientIp(headers: Headers): string {
   const forwardedFor = headers.get("x-forwarded-for");
   if (forwardedFor) {
-    return forwardedFor.split(",")[0].trim();
+    return forwardedFor.split(",")[0].trim().slice(0, MAX_IP_LENGTH);
   }
-  return headers.get("x-real-ip") ?? "unknown";
+  return (headers.get("x-real-ip") ?? "unknown").slice(0, MAX_IP_LENGTH);
 }

@@ -12,7 +12,7 @@ import * as z from "zod"
  *
  * So we check only that the thing is an object and that the metadata we
  * index on has the right type when present. Everything else is stored
- * verbatim as jsonb.
+ * verbatim as JSON.
  */
 export const diagnosticsEnvelopeSchema = z.looseObject({
   $schemaVersion: z.number().int().optional(),
@@ -77,7 +77,10 @@ function toDate(value: number | string | undefined): Date | null {
   const date = new Date(value)
   // A client with a badly wrong clock shouldn't fail the whole submission —
   // an unparseable timestamp just isn't recorded.
-  return Number.isNaN(date.getTime()) ? null : date
+  if (Number.isNaN(date.getTime())) return null
+  // Same for one outside the range a MySQL DATETIME can hold.
+  const year = date.getUTCFullYear()
+  return year >= 1000 && year <= 9999 ? date : null
 }
 
 /**
@@ -98,13 +101,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Postgres `jsonb` (and `text`) cannot store U+0000, and rejects the whole
- * insert with "unsupported Unicode escape sequence" if it sees one.
+ * Drops U+0000 from every string in a bundle.
  *
  * Bundles carry raw log dumps and full config-file contents, so a stray null
  * byte is entirely plausible: the sender's JSON.stringify encodes it as the
- * valid escape `\u0000`, JSON.parse turns it back into a real U+0000, and
- * the insert then blows up on a report that is otherwise perfectly good.
+ * valid escape `\u0000`, JSON.parse turns it back into a real U+0000,
+ * which tools reading the stored report tend to choke on or truncate at.
  * Dropping the character is lossless for every diagnostic purpose.
  *
  * Rebuilding the tree isn't free, so callers should gate this on

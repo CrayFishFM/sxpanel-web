@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { installs } from "@/lib/db/stats-schema";
 import { statsPayloadSchema } from "@/lib/telemetry-schema";
@@ -95,9 +94,8 @@ export async function POST(request: Request) {
   await db
     .insert(installs)
     .values(row)
-    .onConflictDoUpdate({
-      target: installs.installId,
-      set: { ...row, lastSeenAt: sql`now()` },
+    .onDuplicateKeyUpdate({
+      set: { ...row, lastSeenAt: new Date() },
     });
 
   return NextResponse.json({ success: true });
