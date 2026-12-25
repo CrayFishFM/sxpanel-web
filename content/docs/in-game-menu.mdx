@@ -320,14 +320,14 @@ It needs OneSync for player positions. If no positions arrive, you get `Map blip
 
 ![Stats page with players online, OneSync, resources and uptime](/docs/menu-stats.webp)
 
-**Server Stats** shows four tiles, refreshed on open, with the **Refresh** button, and every 10 seconds:
+**Server Stats** (or the server's project name when one is set) is refreshed on open, with the **Refresh** button, and every 10 seconds. It has four groups:
 
-| Tile | Shows |
+| Group | Shows |
 | --- | --- |
-| **Players Online** | The number of connected players. |
-| **OneSync** | The OneSync mode of the server. |
-| **Resources** | How many resources are started. |
-| **Uptime** | How long the sxPanel resource has been running since the server started. |
+| **Basics** | **Players Online** as `current / max clients`, **OneSync** (the mode in capitals, or `OFF`), **Resources** (how many are started) and **Uptime** (how long the sxPanel resource has been running, as `Xd Yh`, `Xh Ym` or `Xm`). |
+| **Performance** | **CPU** usage and **Memory** used out of total in GB, for the host. They show `—` when the diagnostics data is unavailable, for example right after a restart. |
+| **Admins Online** | Every signed-in menu admin, with their initials, `· you` next to yourself and a **Full Access** chip for admins with all permissions. |
+| **World** | **Time**, the in-game clock as `HH:MM`. |
 
 Until the numbers arrive it shows `Loading stats…`. Any signed-in menu admin can open it.
 
