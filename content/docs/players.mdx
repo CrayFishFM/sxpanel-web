@@ -322,6 +322,7 @@ You can only stop your own session. Starting a live spectate and taking a screen
 - Playtime counts one minute at a time while a player is connected.
 - Several simultaneous connections with the same license share one database record, so notes and tags apply to all of them.
 - Offline profiles opened from the Server Log use a cache of the last 50,000 disconnected players. Older entries cannot be resolved by server ID, but can still be opened by license.
+- When FXServer gives a connecting player a generated name (lowercase letters followed by three digits, such as `sleepyturtle724`) and the player has a `fivem:` identifier, sxPanel looks up their Cfx.re forum username and uses it as their name. A **Name Changed** entry is written to the [Server Log](/docs/server-log). If the lookup fails or times out (6 seconds), the generated name is kept. Results are cached for 24 hours, failures for 5 minutes.
 - A player's tags in game update when you change them in the profile, without a restart.
 - Screenshot and Watch Live need the in-game resource running on the server. Frames from an unknown or stopped session are ignored.
 
